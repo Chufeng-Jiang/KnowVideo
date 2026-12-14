@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KnowVedio</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">KnowVedio</span>
+      <span id="top-status" class="top-status"></span>
+      <button type="button" id="logout" class="ghost" hidden>Sign out</button>
+    </header>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <main class="panel">
+      <section id="login-view" hidden>
+        <h2 class="view-title">Sign in</h2>
+        <form id="login-form">
+          <label class="field"
+            >Username
+            <input id="login-username" autocomplete="username" required />
+          </label>
+          <label class="field"
+            >Password
+            <input id="login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" id="login-submit" class="primary">Sign in</button>
+        </form>
+        <p class="hint">
+          No account yet? Register on the web app:
+          <a id="web-home" target="_blank" rel="noreferrer">Open web app</a>
+        </p>
+      </section>
+
+      <section id="ready-view" hidden>
+        <h2 class="view-title">Video analysis</h2>
+        <label class="field"
+          >Video URL
+          <textarea
+            id="video-url"
+            rows="2"
+            placeholder="Paste a video URL, or capture the current tab using the button below"
+          ></textarea>
+        </label>
+        <button id="grab-btn" type="button" class="ghost">Capture current tab URL</button>
+        <label class="field"
+          >Analysis goal
+          <textarea id="goal" rows="3" maxlength="500"></textarea>
+        </label>
+        <label class="field"
+          >Analysis mode
+          <select id="mode">
+            <option value="AUTO">Auto (AI intent detection)</option>
+            <option value="GENERAL">General</option>
+            <option value="LEARNING">Learning</option>
+            <option value="REVIEW">Review</option>
+            <option value="CREATION">Creation</option>
+          </select>
+        </label>
+        <button id="submit-btn" type="button" class="primary">Submit analysis</button>
+      </section>
+
+      <section id="running-view" hidden>
+        <h2 class="view-title">Analysis progress</h2>
+        <ol id="stage-list" class="stages"></ol>
+        <p id="status-message" class="status" role="status" aria-live="polite"></p>
+        <!-- Result container: populated by markdownView.js using createElement, never innerHTML -->
+        <div id="result" class="result"></div>
+        <button id="reconnect" type="button" class="ghost" hidden>Reconnect</button
+        ><button id="back-btn" type="button" class="ghost" hidden>Back</button>
+      </section>
+    </main>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

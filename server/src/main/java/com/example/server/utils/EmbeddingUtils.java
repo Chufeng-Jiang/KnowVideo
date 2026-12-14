@@ -1,0 +1,94 @@
+package com.example.server.utils;
+
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class EmbeddingUtils {
+
+  private final String apiKey;
+  private final String baseUrl;
+  private final String model;
+
+  private final OkHttpClient client =
+      new OkHttpClient.Builder()
+          .connectTimeout(30, TimeUnit.SECONDS)
+          .readTimeout(120, TimeUnit.SECONDS)
+          .build();
+
+  public EmbeddingUtils(
+      @Value("${ai.embedding.api-key}") String apiKey,
+      @Value("${ai.embedding.base-url}") String baseUrl,
+      @Value("${ai.embedding.model}") String model) {
+    this.apiKey = apiKey;
+    this.baseUrl = baseUrl.replaceAll("/+$", "");
+    this.model = model;
+  }
+
+  public static String schemaKey(String model, String revision) {
+    return "chunks:v2:" + AnalysisTaskKeys.goalDigest(model + "|" + revision);
+  }
+
+  public static boolean validVector(List<Double> vector) {
+    return vector != null
+        && !vector.isEmpty()
+        && vector.stream().allMatch(v -> v != null && Double.isFinite(v))
+        && vector.stream().anyMatch(v -> v != 0);
+  }
+
+  public List<Double> embed(String text) {
+    if (text == null || text.isBlank()) return List.of();
+    try {
+      JSONObject requestJson = new JSONObject();
+      requestJson.put("model", model);
+      requestJson.put("input", text);
+      requestJson.put("encoding_format", "float");
+
+      Request request =
+          new Request.Builder()
+              .url(baseUrl + "/embeddings")
+              .addHeader("Authorization", "Bearer " + apiKey)
+              .post(
+                  RequestBody.create(
+                      requestJson.toString(), MediaType.parse("application/json; charset=utf-8")))
+              .build();
+
+      var call = client.newCall(request);
+      call.timeout()
+          .timeout(
+              Math.min(120000L, com.example.server.service.AgentExecutionBudget.remainingMillis()),
+              TimeUnit.MILLISECONDS);
+      try (Response response = call.execute()) {
+        if (!response.isSuccessful() || response.body() == null) {
+          throw new IllegalStateException("Embedding API failed: " + response.code());
+        }
+        JSONObject json = JSON.parseObject(response.body().string());
+        JSONArray data = json.getJSONArray("data");
+        if (data == null || data.isEmpty())
+          throw new IllegalStateException("Embedding data is empty");
+        JSONArray values = data.getJSONObject(0).getJSONArray("embedding");
+        if (values == null || values.isEmpty())
+          throw new IllegalStateException("Embedding vector is empty");
+        List<Double> embedding = new ArrayList<>(values.size());
+        for (Object value : values) {
+          embedding.add(((Number) value).doubleValue());
+        }
+        if (!validVector(embedding)) throw new IllegalStateException("Embedding vector is invalid");
+        return embedding;
+      }
+    } catch (Exception e) {
+      throw new IllegalStateException("Embedding generation failed", e);
+    }
+  }
+}

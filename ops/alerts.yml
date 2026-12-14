@@ -1,0 +1,26 @@
+groups:
+  - name: knowvedio
+    rules:
+      - alert: KnowVedioUnavailable
+        expr: up{job="knowvedio"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Analysis service or metrics collection is unavailable" }
+      - alert: KnowVedioDeliveryErrors
+        expr: increase(knowvedio_dispatch_errors_total[5m]) >= 3 or increase(knowvedio_dead_copy_errors_total[5m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "Check RocketMQ routing, dispatch, and the failure ledger" }
+      - alert: KnowVedioRunStalled
+        expr: knowvedio_oldest_run_seconds > 4500
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "Analysis exceeded the default deadline; check consumers and checkpoints" }
+      - alert: KnowVedioUnresolvedFailures
+        expr: knowvedio_unresolved_failures > 0
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Unresolved failures exist; review their causes and replay as needed" }
+      - alert: KnowVedioResourcePressure
+        expr: increase(knowvedio_media_rejections_total[10m]) + increase(knowvedio_budget_rejections_total[10m]) >= 5
+        labels: { severity: warning }
+        annotations: { summary: "Check free space in video workspaces and model budgets" }

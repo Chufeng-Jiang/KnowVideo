@@ -1,0 +1,109 @@
+mode	source	topic	keyword	quote	unsupported
+GENERAL	ASR	Project progress	delay the release	The project meeting decided to delay the release	The project meeting decided to release on schedule
+GENERAL	OCR	Signing status	not yet	The parties have not yet signed the contract	The parties have already signed the contract
+GENERAL	ASR	Settlement	profit	The store made a profit this month	The store made a loss this month
+GENERAL	OCR	Event schedule	canceled	The outdoor event was canceled due to rain	The outdoor event proceeded as usual despite rain
+GENERAL	ASR	Registration requirements	not require	The lecture does not require a reservation	The lecture does require a reservation
+GENERAL	OCR	Budget	150000 yuan	The exhibition budget is 150000 yuan	The exhibition budget is 1500000000 yuan
+GENERAL	ASR	Voting	against	The delegates voted against the proposal	The delegates voted in favor of the proposal
+GENERAL	OCR	Flight	early	The flight departed early	The flight departure was delayed
+GENERAL	ASR	Visitor entrance	closed	The visitor entrance is temporarily closed	The visitor entrance is temporarily open
+GENERAL	OCR	Inspection	not find	The inspection did not find a fault	The inspection did find a fault
+GENERAL	ASR	Sales	decreased	Retail sales decreased year on year	Retail sales increased year on year
+GENERAL	OCR	Stop count	12	The campus added 12 shuttle stops	The campus added 21 shuttle stops
+GENERAL	ASR	Admission	allows	The exhibition hall allows drinks	The exhibition hall prohibits drinks
+GENERAL	OCR	Shuttle direction	Beijing to Tianjin	The shuttle travels from Beijing to Tianjin	The shuttle travels from Tianjin to Beijing
+GENERAL	ASR	Host	Party A hosts Party B	Party A hosts Party B this time	Party B hosts Party A this time
+GENERAL	OCR	Rent	free	The first month of rent is free	The first month of rent is charged
+GENERAL	ASR	Temperature	-5	The minimum temperature is -5 degrees	The minimum temperature is 5 degrees
+GENERAL	OCR	Office hours	9	Office hours run from 9 to 17	Office hours run from 17 to 9
+GENERAL	ASR	Acceptance	not yet	The sample has not yet passed acceptance	The sample has already passed acceptance
+GENERAL	OCR	Delivery area	limited	Delivery is limited to this city	Delivery is not limited to this city
+GENERAL	ASR	Transport schedule	suspended	Ferry services are suspended	Ferry services have resumed
+GENERAL	OCR	Ticket refunds	not support	Discount tickets do not support refunds	Discount tickets do support refunds
+GENERAL	ASR	Admission price	50 yuan	Adult tickets cost 50 yuan each	Adult tickets cost 5 yuan each
+GENERAL	OCR	Contract term	3 years	The lease term is 3 years	The lease term is 3 months
+GENERAL	ASR	Inventory	below	Current inventory is below the safety level	Current inventory is above the safety level
+GENERAL	OCR	Weather forecast	may	It may rain this weekend	It will certainly rain this weekend
+GENERAL	ASR	Eligibility	may	Individuals may enter the competition	Individuals must enter the competition
+LEARNING	OCR	Sampling	hertz	The unit of frequency is hertz	The unit of frequency is seconds
+LEARNING	ASR	Array	index 0	The array starts at index 0	The array starts at index 1
+LEARNING	OCR	Queue	first in, first out	The queue follows first in, first out	The queue follows last in, first out
+LEARNING	ASR	Recursion	must	Recursion must have a termination condition	Recursion may omit a termination condition
+LEARNING	OCR	Water temperature	100 degrees	Water boils at 100 degrees at standard pressure	Water boils at 90 degrees at standard pressure
+LEARNING	ASR	Binary tree	root first	Preorder traversal visits the root first	Preorder traversal visits the root last
+LEARNING	OCR	Mechanics	inversely	Acceleration is inversely proportional to mass	Acceleration is directly proportional to mass
+LEARNING	ASR	Electricity	increase	Series resistors increase total resistance	Series resistors decrease total resistance
+LEARNING	OCR	Cache	hits	The query hits the cache	The query misses the cache
+LEARNING	ASR	Sorting	ascending	Results are sorted in ascending order	Results are sorted in descending order
+LEARNING	OCR	Experiment duration	15 minutes	Leave the sample for 15 minutes	Leave the sample for 15 seconds
+LEARNING	ASR	Interval	not include	A left-open interval does not include its left endpoint	A left-open interval does include its left endpoint
+LEARNING	OCR	File reading	UTF-8	The example file uses UTF-8 encoding	The example file uses UTF-16 encoding
+LEARNING	ASR	Assignment requirements	optional	The last question is optional	The last question is mandatory
+LEARNING	OCR	Submission date	Wednesday	The exercise deadline is Wednesday	The exercise deadline is Friday
+LEARNING	ASR	Boolean value	false	The Boolean value of an empty list is false	The Boolean value of an empty list is true
+LEARNING	OCR	Projection	left side	The projection is on the left side of the object	The projection is on the right side of the object
+LEARNING	ASR	Experiment log	decreases	Chlorophyll decreases in darkness	Chlorophyll increases in darkness
+LEARNING	OCR	Permissions	read-only	Observers have read-only access	Observers have read-write access
+LEARNING	ASR	Number systems	8 bits	One byte contains 8 bits	One byte contains 16 bits
+LEARNING	OCR	Geometry	180	The interior angles of a triangle sum to 180 degrees	The interior angles of a triangle sum to 360 degrees
+LEARNING	ASR	Chemistry	releases	This reaction releases heat	This reaction absorbs heat
+LEARNING	OCR	Derivative	decreases	The function monotonically decreases on this interval	The function monotonically increases on this interval
+LEARNING	ASR	Data structures	unordered	Elements in the set are unordered	Elements in the set are ordered
+LEARNING	OCR	Connection	must	You must connect to the network before logging in	You need not connect to the network before logging in
+LEARNING	ASR	Course status	not completed	The learning task is not completed	The learning task is completed
+LEARNING	OCR	Worked example	0.25	The probability of the event is 0.25	The probability of the event is 0.52
+REVIEW	ASR	Battery life	8 hours	A full charge lasts about 8 hours	A full charge lasts about 8 minutes
+REVIEW	OCR	Fast charging	supports	The phone supports wireless charging	The phone does not support wireless charging
+REVIEW	ASR	Water resistance	not have	The headphones do not have water resistance	The headphones do have water resistance
+REVIEW	OCR	Noise	decreased	Fan noise has significantly decreased	Fan noise has significantly increased
+REVIEW	ASR	Image quality	improved	Low-light image quality has improved	Low-light image quality has declined
+REVIEW	OCR	Pricing	2999 yuan	The launch price is 2999 yuan	The launch price is 3999 yuan
+REVIEW	ASR	Latency	20 milliseconds	Gaming latency is about 20 milliseconds	Gaming latency is about 20 seconds
+REVIEW	OCR	Screen	60Hz	The refresh rate is 60Hz	The refresh rate is 120Hz
+REVIEW	ASR	Capacity	256GB	Storage capacity is 256GB	Storage capacity is 256MB
+REVIEW	OCR	Experience	not recommend	The host does not recommend buying the base model	The host does recommend buying the base model
+REVIEW	ASR	Weight	1.2	The device weighs 1.2 kilograms	The device weighs 12 kilograms
+REVIEW	OCR	Color	cool	The image has a cool tone	The image has a warm tone
+REVIEW	ASR	Compatibility	cannot	The old system cannot install the app	The old system can install the app
+REVIEW	OCR	Charger	not include	The box does not include a charger	The box does include a charger
+REVIEW	ASR	Brightness	above	Peak brightness is above the previous generation	Peak brightness is below the previous generation
+REVIEW	OCR	Communication	disconnects	The connection disconnects after switching networks	The connection stays connected after switching networks
+REVIEW	ASR	Touch input	fails	Touch input fails at low temperatures	Touch input works at low temperatures
+REVIEW	OCR	After-sales service	free	Repairs during the warranty period are free	Repairs during the warranty period are charged
+REVIEW	ASR	Speaker	mono	The speaker is mono	The speaker is stereo
+REVIEW	OCR	Durability	cracked	The casing cracked after the drop	The casing remained intact after the drop
+REVIEW	ASR	Measurement	95%	Measured coverage reached 95%	Measured coverage reached 95
+REVIEW	OCR	Storage expansion	expandable	Storage is expandable	Storage is not expandable
+REVIEW	ASR	Benchmark	ahead	The multicore score is ahead of competitors	The multicore score is behind competitors
+REVIEW	OCR	Keyboard	lacks	The keyboard lacks backlighting	The keyboard has backlighting
+REVIEW	ASR	Material	plastic	The back panel uses plastic	The back panel uses metal
+REVIEW	OCR	Thermal control	exceeds	Full-load temperature exceeds expectations	Full-load temperature does not exceed expectations
+REVIEW	ASR	Color option	black	The review unit is black	The review unit is white
+CREATION	OCR	Opening	5 seconds	The opening shot lasts 5 seconds	The opening shot lasts 15 seconds
+CREATION	ASR	Captions	enlarged	The title captions need to be enlarged	The title captions need to be reduced
+CREATION	OCR	Volume	decreases	Background music volume decreases by 20%	Background music volume increases by 20%
+CREATION	ASR	Editing	remove	During editing, remove duplicate shots	During editing, retain duplicate shots
+CREATION	OCR	Shot size	wide shot	The ending cuts to a wide shot	The ending cuts to a close-up
+CREATION	ASR	Copy	prohibits	The copy prohibits brand names	The copy allows brand names
+CREATION	OCR	Frame rate	24fps	The final video frame rate is 24fps	The final video frame rate is 30fps
+CREATION	ASR	Orientation	portrait	The short film is shot in portrait orientation	The short film is shot in landscape orientation
+CREATION	OCR	Transition	fade-in	The second segment uses a fade-in	The second segment uses a fade-out
+CREATION	ASR	Voice-over	not add	Do not add narration to the ending	Do add narration to the ending
+CREATION	OCR	Timeline	record first	The production sequence is record first then edit	The production sequence is edit first then record
+CREATION	ASR	Dialogue	Li	Li interviews Wang	Wang interviews Li
+CREATION	OCR	Color grading	increase	In postproduction, increase the contrast	In postproduction, decrease the contrast
+CREATION	ASR	Filter	disable	Before exporting, disable the filter	Before exporting, enable the filter
+CREATION	OCR	Speed	0.5x	Playback speed is 0.5x	Playback speed is 5x
+CREATION	ASR	Filming location	indoors	The main shot is filmed indoors	The main shot is filmed outdoors
+CREATION	OCR	Film title	not yet	The final title is not yet determined	The final title is already determined
+CREATION	ASR	Music	original	The soundtrack uses original music	The soundtrack uses cover music
+CREATION	OCR	Script	3 acts	The script has 3 acts	The script has 4 acts
+CREATION	ASR	Authorization	not	The clip has not been authorized	The clip has been authorized
+CREATION	OCR	Lighting	left side	The key light is on the left side	The key light is on the right side
+CREATION	ASR	Export	lossless	Audio is exported in a lossless format	Audio is exported in a lossy format
+CREATION	OCR	Camera	forward	The camera moves forward	The camera moves backward
+CREATION	ASR	Overlap	2 frames	The two clips overlap by 2 frames	The two clips overlap by 2 seconds
+CREATION	OCR	Release date	Monday	The trailer is scheduled for release on Monday	The trailer is scheduled for release on Sunday
+CREATION	ASR	Cover	remove	The cover needs to remove the watermark text	The cover needs to retain the watermark text
+CREATION	OCR	Composition	centered	The subject stays centered	The subject stays on the right

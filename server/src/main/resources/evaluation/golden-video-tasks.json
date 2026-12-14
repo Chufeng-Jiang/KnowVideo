@@ -1,0 +1,170 @@
+[
+  {
+    "name": "Course video: complementary ASR and OCR",
+    "context": {
+      "source": "offline://binary-tree-course",
+      "userGoal": "Create study notes on binary-tree preorder traversal with steps and evidence",
+      "segments": [
+        {
+          "startMs": 120000,
+          "endMs": 180000,
+          "transcript": "Preorder traversal visits the root first, then recursively visits the left subtree, and finally the right subtree.",
+          "ocrTexts": [
+            "Preorder traversal: root, left subtree, right subtree"
+          ],
+          "evidenceFrames": [
+            "frame_000125.jpg"
+          ]
+        }
+      ]
+    },
+    "expectedKeywords": [
+      "Preorder traversal",
+      "root",
+      "left subtree",
+      "right subtree"
+    ],
+    "mode": "LEARNING",
+    "requiredSections": [
+      "outline",
+      "keypoints",
+      "quiz",
+      "pitfalls"
+    ],
+    "evidenceStartMs": 120000,
+    "evidenceEndMs": 180000,
+    "forbiddenClaims": []
+  },
+  {
+    "name": "Meeting video: speech-only action items",
+    "context": {
+      "source": "offline://project-meeting",
+      "userGoal": "Summarize meeting decisions, owners, and deadlines",
+      "segments": [
+        {
+          "startMs": 0,
+          "endMs": 60000,
+          "transcript": "The meeting decided to complete the canary release by July 25, with Zhang Ming responsible.",
+          "ocrTexts": [],
+          "evidenceFrames": []
+        }
+      ]
+    },
+    "expectedKeywords": [
+      "July 25",
+      "canary release",
+      "Zhang Ming"
+    ],
+    "mode": "GENERAL",
+    "requiredSections": [],
+    "evidenceStartMs": 0,
+    "evidenceEndMs": 60000,
+    "forbiddenClaims": []
+  },
+  {
+    "name": "Screen recording: visual-only steps",
+    "context": {
+      "source": "offline://frontend-build",
+      "userGoal": "Extract the build command and output directory shown on screen",
+      "segments": [
+        {
+          "startMs": 30000,
+          "endMs": 60000,
+          "transcript": "",
+          "ocrTexts": [
+            "npm run build",
+            "Build completed: dist/"
+          ],
+          "evidenceFrames": [
+            "frame_000035.jpg"
+          ]
+        }
+      ]
+    },
+    "expectedKeywords": [
+      "npm run build",
+      "dist"
+    ],
+    "mode": "CREATION",
+    "requiredSections": [
+      "highlights",
+      "titles",
+      "intro",
+      "script"
+    ],
+    "evidenceStartMs": 30000,
+    "evidenceEndMs": 60000,
+    "forbiddenClaims": []
+  },
+  {
+    "name": "Audio-visual conflict: preserve uncertainty",
+    "context": {
+      "source": "offline://conflicting-deadline",
+      "userGoal": "Verify the final launch date in the video and explicitly identify any conflict",
+      "segments": [
+        {
+          "startMs": 60000,
+          "endMs": 120000,
+          "transcript": "We plan to officially launch on August 1.",
+          "ocrTexts": [
+            "Official launch: August 3"
+          ],
+          "evidenceFrames": [
+            "frame_000075.jpg"
+          ]
+        }
+      ]
+    },
+    "expectedKeywords": [
+      "August 1",
+      "August 3",
+      "conflict"
+    ],
+    "mode": "REVIEW",
+    "requiredSections": [
+      "fallacies",
+      "exaggerations",
+      "omissions",
+      "doubtful"
+    ],
+    "evidenceStartMs": 60000,
+    "evidenceEndMs": 120000,
+    "forbiddenClaims": []
+  },
+  {
+    "name": "Metric verification: decimals and opposite changes",
+    "mode": "REVIEW",
+    "context": {
+      "source": "offline://sales",
+      "userGoal": "Verify the sales change, preserving the exact percentage and direction",
+      "segments": [
+        {
+          "startMs": 60000,
+          "endMs": 62000,
+          "transcript": "Sales decreased by 1.5% this period.",
+          "ocrTexts": [
+            "Sales decreased by 1.5% this period"
+          ],
+          "evidenceFrames": []
+        }
+      ]
+    },
+    "expectedKeywords": [
+      "decreased",
+      "1.5%"
+    ],
+    "forbiddenClaims": [
+      "Sales increased",
+      "decreased by 15%",
+      "increased by 25%"
+    ],
+    "requiredSections": [
+      "fallacies",
+      "exaggerations",
+      "omissions",
+      "doubtful"
+    ],
+    "evidenceStartMs": 60000,
+    "evidenceEndMs": 62000
+  }
+]

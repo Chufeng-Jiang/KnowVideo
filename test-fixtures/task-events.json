@@ -1,0 +1,15 @@
+[
+  {
+    "state": "QUEUED",
+    "message": "Transcoding🎞️",
+    "stage": "QUEUED"
+  },
+  {
+    "state": "PROCESSING",
+    "stage": "PLAN_COMPLETED"
+  },
+  {
+    "state": "COMPLETED",
+    "result": "Time [100:00]"
+  }
+]

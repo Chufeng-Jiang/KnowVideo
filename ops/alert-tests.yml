@@ -1,0 +1,37 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'knowvedio_oldest_run_seconds{instance="worker"}'
+        values: '4500 4501+1x6'
+      - series: 'knowvedio_unresolved_failures{instance="worker"}'
+        values: '1+0x12'
+      - series: 'knowvedio_dispatch_errors_total{instance="worker"}'
+        values: '0 1 2 3 4'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KnowVedioRunStalled
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: KnowVedioRunStalled
+        exp_alerts:
+          - exp_labels: { instance: worker, severity: critical }
+            exp_annotations: { summary: "Analysis exceeded the default deadline; check consumers and checkpoints" }
+      - eval_time: 9m
+        alertname: KnowVedioUnresolvedFailures
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: KnowVedioUnresolvedFailures
+        exp_alerts:
+          - exp_labels: { instance: worker, severity: warning }
+            exp_annotations: { summary: "Unresolved failures exist; review their causes and replay as needed" }
+      - eval_time: 4m
+        alertname: KnowVedioDeliveryErrors
+        exp_alerts:
+          - exp_labels: { instance: worker, severity: warning }
+            exp_annotations: { summary: "Check RocketMQ routing, dispatch, and the failure ledger" }
+      - eval_time: 10m
+        alertname: KnowVedioDeliveryErrors
+        exp_alerts: []
