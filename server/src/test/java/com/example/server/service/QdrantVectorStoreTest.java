@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 class QdrantVectorStoreTest {
   HttpServer server;
+  int deleteStatus = 200;
+  String deleteResponse = "{\"result\":true}";
   String url;
   final Map<String, JSONObject> points = new ConcurrentHashMap<>();
   final AtomicReference<JSONObject> query = new AtomicReference<>();
@@ -45,7 +47,8 @@ class QdrantVectorStoreTest {
             response = JSON.toJSONString(Map.of("result", Map.of("points", hits)));
           } else if (path.endsWith("/points/delete")) {
             deletion.set(JSON.parseObject(text));
-            points.clear();
+            if (deleteStatus == 200) points.clear();
+            response = deleteResponse;
           } else if (path.endsWith("/points")) {
             for (Object item : JSON.parseObject(text).getJSONArray("points")) {
               var point = (JSONObject) item;
@@ -57,7 +60,8 @@ class QdrantVectorStoreTest {
           }
           byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
           exchange.getResponseHeaders().set("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, bytes.length);
+          exchange.sendResponseHeaders(
+              path.endsWith("/points/delete") ? deleteStatus : 200, bytes.length);
           exchange.getResponseBody().write(bytes);
           exchange.close();
         });
@@ -138,5 +142,39 @@ class QdrantVectorStoreTest {
       assertThrows(IllegalStateException.class, () -> store.search(7L, List.of(1d, 2d), 3));
     }
     assertNull(query.get());
+  }
+
+  @Test
+  void deletingAbsentCollectionIsIdempotentAndInvalidatesCachedMetadata() {
+    var store = store("model", "1");
+    store.upsert(7L, List.of(chunk(List.of(1d, 2d))));
+    deleteStatus = 404;
+    deleteResponse = "{\"status\":{\"error\":\"Not found: Collection `test` doesn't exist!\"}}";
+    assertDoesNotThrow(() -> store.deleteMedia(7L));
+    assertDoesNotThrow(() -> store.deleteMedia(7L));
+    assertEquals(
+        false,
+        org.springframework.test.util.ReflectionTestUtils.getField(store, "collectionReady")
+                instanceof java.util.concurrent.atomic.AtomicBoolean ready
+            && ready.get());
+  }
+
+  @Test
+  void deletionDoesNotHideOtherFailures() {
+    var store = store("model", "1");
+    for (int status : List.of(401, 403, 429, 500)) {
+      deleteStatus = status;
+      deleteResponse = "{\"status\":{\"error\":\"Not found: Collection `test` doesn't exist!\"}}";
+      assertThrows(IllegalStateException.class, () -> store.deleteMedia(7L));
+    }
+    deleteStatus = 404;
+    for (String body :
+        List.of(
+            "Not Found",
+            "{}",
+            "{\"status\":{\"error\":\"Not found: Collection `other` doesn't exist!\"}}")) {
+      deleteResponse = body;
+      assertThrows(IllegalStateException.class, () -> store.deleteMedia(7L));
+    }
   }
 }

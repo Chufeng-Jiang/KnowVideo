@@ -22,6 +22,9 @@ public class SpeechTranscriptionClient {
   private static final Logger log = LoggerFactory.getLogger(SpeechTranscriptionClient.class);
   private static final int MAX_ATTEMPTS = 3;
 
+  @Value("${ai.asr.allow-empty:false}")
+  private boolean allowEmpty;
+
   private final String apiKey;
   private final String transcriptionUrl;
   private final String model;
@@ -59,7 +62,7 @@ public class SpeechTranscriptionClient {
         if (Thread.currentThread().isInterrupted() || System.nanoTime() >= deadline)
           throw new IllegalStateException("ASR interrupted or timed out");
         String text = execute(file, deadline);
-        if (text == null || text.isBlank())
+        if (text == null || (!allowEmpty && text.isBlank()))
           throw new IllegalStateException("ASR returned empty text");
         return text.trim();
       } catch (IOException e) {

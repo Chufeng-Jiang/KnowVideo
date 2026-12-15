@@ -2,8 +2,30 @@
 
 Preserve existing functionality, data ownership, and failure recovery. Trace callers and shared state before optimizing, and use reproducible inputs to verify results and costs. New abstractions should address genuinely duplicated responsibilities; do not add interfaces, factories, or forwarding layers for a single implementation.
 
+## Local startup
+
+From a WSL terminal, run `bash scripts/dev-start.sh` from the repository root.
+The script selects the installed Ubuntu JDK 21, checks dependencies and credentials
+using `dev-up.sh`, starts the backend and frontend in the background, and verifies
+the frontend API proxy. Existing healthy listeners belonging to this checkout are
+reused; unknown port owners are reported without stopping them. Re-run the script
+to check and start missing services. It does not rebuild an already running backend.
+
+Open http://127.0.0.1:5173 after the success message. Logs are in
+`.dev/logs/backend.log` and `.dev/logs/frontend.log`. First startup, or changes to
+the frontend package manifests, run `npm ci`. Configure credentials in the root
+`.env` first; all other prerequisites are the same as `scripts/dev-up.sh`.
+Startup failures leave successfully started services running for diagnosis.
+
+Stop the frontend/backend and local Whisper with `bash scripts/dev-stop.sh`. Add `--all` to also
+stop Docker services while retaining data, or `--dry-run` to preview the targets.
+The stop script checks process commands and working directories, including servers
+reused by the startup script, rather than trusting potentially stale PID files.
+It waits up to 40 seconds for graceful shutdown and reports remaining processes.
+
 ## Model Provider Setup
 
+For local speech transcription, see [Local Whisper](docs/local-whisper.md).
 Chat, text embeddings, and speech transcription use OpenRouter by default. See [OpenRouter integration](docs/openrouter.md)
 for environment variables, credentials, startup, and existing-vector migration.
 All three capabilities share OPENROUTER_API_KEY. Keep the credential on the backend.

@@ -32,6 +32,7 @@ class OpenRouterIntegrationTest {
   ThreadPoolTaskExecutor executor;
   Function<JsonNode, Object> response;
   int status = 200;
+  AgentTelemetry telemetry;
 
   @BeforeEach
   void start() throws Exception {
@@ -67,7 +68,7 @@ class OpenRouterIntegrationTest {
   }
 
   AiModelClient client() {
-    var telemetry = mock(AgentTelemetry.class);
+    telemetry = mock(AgentTelemetry.class);
     when(telemetry.outputLimit(anyString(), anyLong(), anyDouble(), anyDouble(), anyDouble()))
         .thenReturn(2048);
     return new AiModelClient(
@@ -213,5 +214,59 @@ class OpenRouterIntegrationTest {
     assertThrows(IllegalStateException.class, () -> embedding.embed("Evidence"));
     response = input -> Map.of("data", List.of(Map.of("embedding", List.of(0, 0))));
     assertThrows(IllegalStateException.class, () -> embedding.embed("Evidence"));
+  }
+
+  @Test
+  void reasoningOnlyLengthResponseIsAccountedAndNotRetried() {
+    response =
+        input ->
+            completion(
+                Map.of("role", "assistant", "content", "", "reasoning", "fixture"), "length");
+    assertThrows(
+        IllegalStateException.class,
+        () -> client().plan(new VideoContext("source", "Goal", List.of())));
+    assertEquals(1, requests.size());
+    verify(telemetry)
+        .modelCall(anyString(), anyString(), eq(""), anyDouble(), anyDouble(), anyLong(), any());
+  }
+
+  @Test
+  void transientEmptyAnswerIsAccountedBeforeSuccessfulRetry() {
+    var count = new AtomicInteger();
+    response =
+        input ->
+            completion(
+                Map.of(
+                    "role",
+                    "assistant",
+                    "content",
+                    count.incrementAndGet() == 1
+                        ? ""
+                        : "{\"understoodGoal\":\"Goal\",\"tasks\":[\"Verify evidence\"]}"),
+                "stop");
+    assertEquals(
+        List.of("Verify evidence"),
+        client().plan(new VideoContext("source", "Goal", List.of())).tasks());
+    assertEquals(2, requests.size());
+    verify(telemetry, times(2))
+        .modelCall(
+            anyString(), anyString(), anyString(), anyDouble(), anyDouble(), anyLong(), any());
+  }
+
+  @Test
+  void truncatedJsonIsNotAcceptedEvenIfParseable() {
+    response =
+        input ->
+            completion(
+                Map.of(
+                    "role",
+                    "assistant",
+                    "content",
+                    "{\"understoodGoal\":\"Goal\",\"tasks\":[\"Verify evidence\"]}"),
+                "length");
+    assertThrows(
+        IllegalStateException.class,
+        () -> client().plan(new VideoContext("source", "Goal", List.of())));
+    assertEquals(1, requests.size());
   }
 }

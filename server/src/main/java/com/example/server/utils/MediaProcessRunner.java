@@ -58,14 +58,27 @@ public class MediaProcessRunner {
             : logPath;
     try {
       builder.redirectOutput(ProcessBuilder.Redirect.to(output.toFile()));
-      if (run(builder, timeout) != 0) {
+      long deadline = System.nanoTime() + timeout.toNanos();
+      for (int attempt = 0; attempt < 2; attempt++) {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0) throw timeoutFailure(false);
+        if (run(builder, Duration.ofNanos(remaining)) == 0) return;
+        String diagnostic;
         try (var file = new java.io.RandomAccessFile(output.toFile(), "r")) {
           byte[] tail = new byte[(int) Math.min(8192, file.length())];
           file.seek(file.length() - tail.length);
           file.readFully(tail);
-          throw new IllegalStateException(
-              failureReason(new String(tail, java.nio.charset.StandardCharsets.UTF_8)));
+          diagnostic = new String(tail, java.nio.charset.StandardCharsets.UTF_8);
         }
+        int option = command.indexOf("-fps_mode");
+        // FFmpeg 4.x does not recognize the per-stream replacement for -vsync.
+        // Retry only that parser error, preserving modern behavior and the deadline.
+        if (attempt == 0 && option >= 0 && diagnostic.contains("Unrecognized option 'fps_mode'")) {
+          command.set(option, "-vsync");
+          builder.command(command);
+          continue;
+        }
+        throw new IllegalStateException(failureReason(diagnostic));
       }
     } finally {
       if (logPath == null) deleteTemporaryOutput(output);

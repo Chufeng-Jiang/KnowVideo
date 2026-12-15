@@ -168,7 +168,8 @@ public class QdrantVectorStore {
       execute(
           new Request.Builder()
               .url(baseUrl + "/collections/" + collection + "/points/delete?wait=true")
-              .post(RequestBody.create(body.toString(), JSON_MEDIA_TYPE)));
+              .post(RequestBody.create(body.toString(), JSON_MEDIA_TYPE)),
+          true);
     } catch (RuntimeException e) {
       throw new IllegalStateException("Qdrant cleanup failed", e);
     }
@@ -231,8 +232,29 @@ public class QdrantVectorStore {
   }
 
   private String execute(Request.Builder request) {
+    return execute(request, false);
+  }
+
+  private boolean missingCollection(String body) {
+    try {
+      JSONObject status = JSON.parseObject(body).getJSONObject("status");
+      return status != null
+          && ("Not found: Collection `" + collection + "` doesn't exist!")
+              .equals(status.getString("error"));
+    } catch (RuntimeException malformedResponse) {
+      return false;
+    }
+  }
+
+  private String execute(Request.Builder request, boolean deletingMedia) {
     try (Response response = budgetedCall(withApiKey(request).build()).execute()) {
       String body = response.body() == null ? "" : response.body().string();
+      // Deletion is complete if the collection itself is absent. Do not hide unrelated
+      // 404s, authentication failures, or failures from search/upsert.
+      if (deletingMedia && response.code() == 404 && missingCollection(body)) {
+        collectionReady.set(false);
+        return body;
+      }
       if (!response.isSuccessful()) {
         throw new IllegalStateException("Qdrant API failed: " + response.code() + " " + body);
       }

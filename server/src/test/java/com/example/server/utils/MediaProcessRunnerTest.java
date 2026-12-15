@@ -130,6 +130,39 @@ class MediaProcessRunnerTest {
     assertThrows(IllegalArgumentException.class, () -> new MediaProcessRunner(1, 0, ""));
   }
 
+  @Test
+  void legacyFfmpegRetriesOnlyUnsupportedFpsMode() throws Exception {
+    org.junit.jupiter.api.Assumptions.assumeFalse(
+        System.getProperty("os.name").startsWith("Windows"));
+    Path executable = directory.resolve("ffmpeg");
+    Files.writeString(
+        executable,
+        """
+        #!/bin/sh
+        for arg in "$@"; do
+          if [ "$arg" = "-fps_mode" ]; then
+            echo "Unrecognized option 'fps_mode'."
+            exit 1
+          fi
+        done
+        for arg in "$@"; do
+          if [ "$arg" = "-vsync" ]; then
+            echo "legacy extraction succeeded"
+            exit 0
+          fi
+        done
+        exit 2
+        """);
+    assertTrue(executable.toFile().setExecutable(true));
+    Path log = directory.resolve("ffmpeg.log");
+    var runner = new MediaProcessRunner(1, 1, directory.toString());
+    runner.ffmpeg(java.util.List.of("-fps_mode", "vfr", "output.jpg"), log, Duration.ofSeconds(5));
+    assertTrue(Files.readString(log).contains("legacy extraction succeeded"));
+    assertThrows(
+        IllegalStateException.class,
+        () -> runner.ffmpeg(java.util.List.of("output.jpg"), log, Duration.ofSeconds(5)));
+  }
+
   private ProcessBuilder command(String action) throws Exception {
     String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
     String classes =

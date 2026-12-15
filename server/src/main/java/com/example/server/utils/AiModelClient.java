@@ -470,18 +470,9 @@ public class AiModelClient {
       long started = System.nanoTime();
       try {
         ChatResponse reply = invokeModel(prompt);
-        String response = reply.aiMessage().text();
-        if (response == null || response.isBlank()) {
-          throw new RetriableException("The model returned an empty response");
-        }
-        telemetry.modelCall(
-            stage,
-            SYSTEM_POLICY + "\n" + prompt,
-            response,
-            inputPricePerMillion,
-            outputPricePerMillion,
-            started,
-            reply.tokenUsage());
+        String response =
+            reply == null || reply.aiMessage() == null ? null : reply.aiMessage().text();
+        recordResponse(stage, SYSTEM_POLICY + "\n" + prompt, response, started, reply);
         return response;
       } catch (RuntimeException e) {
         AgentExecutionBudget.propagateCancellation(e);
@@ -499,6 +490,51 @@ public class AiModelClient {
       }
     }
     throw new IllegalStateException("Model call reached the retry limit", lastError);
+  }
+
+  private void recordResponse(
+      String stage, String prompt, String text, long started, ChatResponse reply) {
+    if (reply == null) throw new RetriableException("The model returned no response");
+    var usage = reply.tokenUsage();
+    Integer reasoningTokens = null;
+    if (usage instanceof dev.langchain4j.model.openai.OpenAiTokenUsage openAi
+        && openAi.outputTokensDetails() != null) {
+      reasoningTokens = openAi.outputTokensDetails().reasoningTokens();
+    }
+    // Metadata only: never log prompts, answer text, credentials, or reasoning content.
+    org.slf4j.LoggerFactory.getLogger(AiModelClient.class)
+        .info(
+            "model_response stage={} responseId={} model={} finishReason={} inputTokens={} outputTokens={} reasoningTokens={} contentChars={} durationMs={}",
+            stage,
+            reply.id(),
+            reply.modelName(),
+            reply.finishReason(),
+            usage == null ? null : usage.inputTokenCount(),
+            usage == null ? null : usage.outputTokenCount(),
+            reasoningTokens,
+            text == null ? 0 : text.length(),
+            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+    // An empty final answer can still consume the entire output/reasoning allowance.
+    telemetry.modelCall(
+        stage,
+        prompt,
+        text == null ? "" : text,
+        inputPricePerMillion,
+        outputPricePerMillion,
+        started,
+        usage);
+    if (reply.finishReason() == dev.langchain4j.model.output.FinishReason.LENGTH) {
+      throw new NonRetriableException(
+          "Model output token limit reached before completion; adjust the model or reasoning/output budget");
+    }
+    if (text == null || text.isBlank()) {
+      throw new RetriableException(
+          "The model returned an empty response (finishReason="
+              + reply.finishReason()
+              + ", model="
+              + reply.modelName()
+              + ")");
+    }
   }
 
   private int outputLimit(String prompt) {
@@ -603,24 +639,13 @@ public class AiModelClient {
       try {
         ChatResponse response = invokeModel(request);
         AiMessage aiMessage = response == null ? null : response.aiMessage();
-        if (aiMessage == null) throw new RetriableException("The model returned an empty response");
         String responseText =
-            aiMessage.hasToolExecutionRequests()
+            aiMessage != null && aiMessage.hasToolExecutionRequests()
                 ? aiMessage.toolExecutionRequests().stream()
                     .map(tool -> tool.name() + ":" + tool.arguments())
                     .collect(Collectors.joining("\n"))
-                : aiMessage.text();
-        if (responseText == null || responseText.isBlank()) {
-          throw new RetriableException("The model returned an empty response");
-        }
-        telemetry.modelCall(
-            stage,
-            prompt,
-            responseText,
-            inputPricePerMillion,
-            outputPricePerMillion,
-            started,
-            response.tokenUsage());
+                : aiMessage == null ? null : aiMessage.text();
+        recordResponse(stage, prompt, responseText, started, response);
         return response;
       } catch (AgentExecutionBudget.DeadlineExceededException e) {
         telemetry.incrementCurrent("modelCallFailures", 1);

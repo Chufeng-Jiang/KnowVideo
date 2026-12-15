@@ -80,6 +80,15 @@ class SpeechTranscriptionClientTest {
         "openai/whisper-large-v3-turbo");
   }
 
+  @Test
+  void localSilenceIsAcceptedOnlyWhenEnabled() {
+    response = "{\"text\":\"\"}";
+    assertThrows(IllegalStateException.class, () -> client().audioToText(audio.toString()));
+    SpeechTranscriptionClient local = client();
+    org.springframework.test.util.ReflectionTestUtils.setField(local, "allowEmpty", true);
+    assertEquals("", local.audioToText(audio.toString()));
+  }
+
   private String formField(String body, String name) {
     int header = body.indexOf("name=\"" + name + "\"");
     assertTrue(header >= 0, "Missing multipart field " + name);

@@ -13,3 +13,5 @@ redis/data/
 qdrant/data/
 minio/data/
 *.log
+.dev/
+__pycache__/
